@@ -12,6 +12,7 @@ export default function App() {
   const [seconds, setSeconds] = useState(10)
   const [currentIndex, setCurrentIndex] = useState(0)
   const [secondsLeft, setSecondsLeft] = useState(15)
+  const [intervalText, setIntervalText] = useState("")
   const [isRunning, setIsRunning] = useState(false)
   const [intervals, setIntervals] = useState<IntervalStep[]>([])
   const [intervalModalIsOpen, setIntervalModalIsOpen] = useState(false)
@@ -70,7 +71,12 @@ export default function App() {
     </View>
     {intervalModalIsOpen && <View>
       <Text>helloMother fucker</Text>
-      <TextInput></TextInput>
+      <TextInput 
+        style={styles.textInput}
+        value={intervalText}
+        onChangeText={setIntervalText}
+        placeholder="Seconds"
+        keyboardType='numeric'/>
 
     </View>}
     </View>
@@ -80,7 +86,7 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: 'hotpink',
+    backgroundColor: 'silver',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -99,5 +105,11 @@ const styles = StyleSheet.create({
   },
   number: {
     color: 'blue',
+  },
+  textInput: {
+    borderWidth: 1,
+    width: 100,
+    height: 20,
+    backgroundColor: 'whitesmoke',
   }
 });
