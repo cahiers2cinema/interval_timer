@@ -10,9 +10,12 @@ import { StyleSheet, Text, View, Pressable, TextInput, ScrollView } from 'react-
   }
 
 export default function App() {
-  const [seconds, setSeconds] = useState(10)
+  const [workoutMinutes, setWorkoutMinutes] = useState(20)
+  const [workoutSeconds, setWorkoutSeconds] = useState(0)
   const [currentIndex, setCurrentIndex] = useState(0)
-  const [secondsLeft, setSecondsLeft] = useState(15)
+  const [secondsLeft, setSecondsLeft] = useState(0)
+  const [minutesLeft, setMinutesLeft] = useState(0)
+  const [totalTime, setTotalTime] = useState(0)
   const [intervalText, setIntervalText] = useState("")
   const [isRunning, setIsRunning] = useState(false)
   const [intervals, setIntervals] = useState<IntervalStep[]>([])
@@ -25,7 +28,7 @@ export default function App() {
   const addInterval = () => {
     const duration = parseInt(newSeconds, 10) || 15
     const name = newName.trim() || `Interval ${intervals.length + 1}`
-    setIntervals([...intervals, { id: Date.now().toString(), name: 'Rest', mins: '10', secs: '30'}])
+    setIntervals([...intervals, { id: Date.now().toString(), name: 'Jog', mins: '01', secs: '00'}])
     console.log(intervals)
   }
 
@@ -34,53 +37,91 @@ export default function App() {
       item.id === id ? {...item, [field]: value} : item
   ))
   }
+  
+  const updateTotalTime = (secs:number, mins:number) => {
+      setTotalTime(secs + mins * 60)
+  }
 
   const deleteInterval = (id:string) => {
     setIntervals(intervals.filter((item) => item.id != id))
   }
 
   function runButton() {
+    if (workoutSeconds <= 0) return
     setIsRunning(prev => !prev)
+   
   }
+
+  const resetInputs = () => {
+  console.log("clicked resetInputs")
+}
 
   useEffect(() => {
     if (!isRunning) {
       return
     }
+
     const getIntervalSeconds = (step?: IntervalStep) => {
       if (!step) return 0;
       return (parseInt(step.mins, 10) || 0) * 60 + (parseInt(step.secs, 10) || 0);
 
 
     }
-
+    
     const timer = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          if (currentIndex + 1 < intervals.length) {
-            const nextIdx = currentIndex + 1
-            setCurrentIndex(nextIdx)
-            return getIntervalSeconds(intervals[nextIdx])
-          }
-        else {
-          setIsRunning(false)
-            return 0
-        }
-  
-        }
-        return  prev - 1;
-      })
+      console.log(intervals)
+      // While 
+      // for (let i = 0; i < intervals(length))
+      console.log(secondsLeft)
+      setWorkoutSeconds((prev) => {
+ 
+      if (prev > 1) {
+        console.log("workoutseconds are " + workoutSeconds)
+        return prev - 1
+      }
+      else {
+        console.log("workoutseconds are " + workoutSeconds)
+        setIsRunning(false)
+        return 0;
+      }
+    })
     }, 1000)
     return () => clearInterval(timer)
 
-  }, [isRunning, currentIndex, intervals])
+  }, [isRunning, currentIndex, intervals, workoutMinutes, workoutSeconds])
+
   return (
     <View style={styles.container}>
-      <Text>Intervals: {intervals[currentIndex]?.name || "Done!"}</Text>
-      <Text style={styles.number}>{secondsLeft}s</Text>
     <View>
       <Text style={styles.headers}>Maja's Interval Timer</Text>
-      <Text>{seconds}</Text>
+        {/* <Text key={item.id}>{item.name}: {item.duration}s</Text> */}
+        {!isRunning ? <View style={{ flexDirection: 'row', gap: 8, marginVertical: 4 }}><TextInput
+        value={String(workoutMinutes)}
+        keyboardType='numeric'
+        maxLength={3}
+        onChangeText={(text) => setWorkoutMinutes(Number(text))}
+        placeholder='0'
+        style={styles.textInput}
+        />
+        <Text>:</Text>
+         <TextInput
+        value={String(workoutSeconds)}
+        keyboardType='numeric'
+        maxLength={2}
+        onChangeText={(text) => setWorkoutSeconds(Number(text))}
+        placeholder='00'
+        style={styles.textInput}
+        />
+        <Pressable style={({ pressed }) => [styles.button,
+        pressed && {opacity: 0.7}]} onPress={() => resetInputs()}><Text style={[styles.textButton, { fontWeight: 'bold' }]}>Clear</Text></Pressable>
+      </View> : <View style={{ flexDirection: 'row', gap: 8}}>
+        <Text style={styles.textInput}>{workoutMinutes}</Text>
+        <Text>:</Text>
+        <Text style={styles.textInput}>{workoutSeconds}</Text>
+        </View>}
+      <View>
+      <Text>Current Interval: {intervals[currentIndex]?.name || "Done!"}</Text>
+      </View>
       <Pressable style={({ pressed }) => [styles.button,
         pressed && {opacity: 0.7}]} onPress={() => runButton()}><Text style={styles.textButton}>{isRunning ? "Stop" : "Start Workout!"}</Text></Pressable>
         <View style={{ height: 1, backgroundColor: 'black', width: '80%' }} />
@@ -108,7 +149,7 @@ export default function App() {
         value={item.name}
         onChangeText={(text) => updateInterval(item.id, 'name', text)}
         placeholder='Name'
-        style={{ backgroundColor: 'white', padding: 6, borderRadius: 4, minWidth: 120}}
+        style={ styles.textInputLabel}
         ></TextInput>
         <TextInput
         value={item.mins}
@@ -120,7 +161,7 @@ export default function App() {
         }
         }
         placeholder='0'
-        style={{ backgroundColor: 'white', padding: 6, borderRadius: 4, width: 45, textAlign: 'center'}}
+        style={styles.textInput}
         />
         <Text>m</Text>
          <TextInput
@@ -134,7 +175,7 @@ export default function App() {
         }
         }
         placeholder='00'
-        style={{ backgroundColor: 'white', padding: 6, borderRadius: 4, width: 45, textAlign: 'center'}}
+        style={styles.textInput}
         />
         <Text>s</Text>
         <Pressable style={({ pressed }) => [styles.button,
@@ -161,7 +202,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 4,
     boxShadow: '2px 2px 7px white',
-    margin: 12,
+    // margin: 12,
 
   },
   textButton: {
@@ -170,11 +211,25 @@ const styles = StyleSheet.create({
   number: {
     color: 'blue',
   },
+  textInputLabel: {
+    borderWidth: 1,
+    width: 200,
+    height: 35,
+    backgroundColor: 'whitesmoke',
+    boxShadow: '2px 2px 7px black',
+    padding: 6,
+    borderRadius: 4,
+    textAlign: 'center'
+  },
   textInput: {
     borderWidth: 1,
-    width: 100,
-    height: 20,
+    width: 55,
+    height: 30,
     backgroundColor: 'whitesmoke',
+    boxShadow: '2px 2px 7px black',
+    padding: 6,
+    borderRadius: 4,
+    textAlign: 'center'
   },
   headers: {
     fontSize: 22, fontWeight: 'bold'
